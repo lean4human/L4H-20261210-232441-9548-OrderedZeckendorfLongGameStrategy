@@ -9,5 +9,38 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-232441-9548-OrderedZeckendorfLongGameStrategy",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Prove that the Long Game Strategy attains the maximum possible number of moves in the two-player ordered Zeckendorf game for every positive integer $n$.\n\nMore precisely, from a list of $n$ copies of $F_1$, there exists a complete play following the Long Game Strategy. For **every** such complete strategy play $g$, with any sequence of switches allowed by the strategy, and **every** complete legal play $h$ from the same start, prove\n$$\n\\ell(h)\\leq \\ell(g),\n$$\nwhere $\\ell$ counts actual moves. A play of length zero is complete when the starting state is terminal.",
+          "title": "The ordered Zeckendorf Long Game Strategy attains maximum length",
+          "value": "The conjecture turns the maximum over all complete plays into a concrete priority rule. Its assertion covers every admissible switch ordering and every positive starting size."
+        },
+        "zh": {
+          "statement": "证明对于每个正整数 $n$，长局策略都能在双人有序 Zeckendorf 游戏中达到可能的最大步数。\n\n具体而言，从由 $n$ 个 $F_1$ 组成的列表出发，至少存在一局遵循长局策略的完整对局。对**每一局**这样的策略对局 $g$（允许策略规定的任意换位次序），以及从同一初始状态出发的**每一局**完整合法对局 $h$，证明\n$$\n\\ell(h)\\leq \\ell(g),\n$$\n其中 $\\ell$ 计数实际走过的步数。若初始状态已经终止，零步也构成一局完整对局。",
+          "title": "有序 Zeckendorf 游戏的长局策略达到最长局长",
+          "value": "这个猜想给出了一条具体的优先规则，用来实现所有完整对局中的最大步数。它涵盖每一种允许的换位次序以及每一个正整数初始规模。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Ivan Bortnovskyi",
+          "Michael Lucas",
+          "Steven J. Miller",
+          "Iana Vranesko",
+          "Ren Watson",
+          "Cameron White"
+        ],
+        "locator": "Conjecture 1.7 (p. 4), interpreted with Definitions 1.2 (p. 3) and 1.6 (p. 4)",
+        "path": "README.md",
+        "prior_credit": "Bortnovskyi, Lucas, Miller, Vranesko, Watson and White posed the conjecture and gave empirical evidence. The fixed TrureTuring proof is recorded separately. Its blueprint credits the source authors, Cusenza and coauthors, and the contributors to its supporting results.",
+        "revision": "c900d493b8157318116e7da9b09a1771feca4804",
+        "sha256": "dd81a9da4cddf7a750de2fafb58e7be1e62936b91cf23f5513a7b35d730397c4"
+      },
+      "state": "preparing",
+      "target_digest": "ddabcada1ac15a5214af3ab2fb9168de841a6c582f1bd8c2e9845ece8cd14810"
+    }
+  }
 }
