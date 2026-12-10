@@ -1,0 +1,134 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $F_1=1$, $F_2=2$ and $F_{i+2}=F_{i+1}+F_i$ for $i\\geq 1$. A state is an ordered list of these Fibonacci numbers.",
+      "id": "fibonacci-indices-and-state",
+      "lean_fragment": "-- Zero-based indices label the paper's Fibonacci numbers: 0 is F_1.\ninductive OrderedZeckendorfAction where\n  | switch\n  | ones\n  | twos\n  | split (i : Nat)\n  | merge (i : Nat)\n\ninductive OrderedZeckendorfMove :\n    Nat → OrderedZeckendorfAction → List Nat → List Nat → Prop where",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "1. Merge $(F_i,F_{i+1})\\to F_{i+2}$ for $i\\geq 1$.",
+      "id": "merge-consecutive",
+      "lean_fragment": "  | merge (P S : List Nat) (i : Nat) :\n      OrderedZeckendorfMove P.length (.merge i)\n        (P ++ [i, i + 1] ++ S) (P ++ [i + 2] ++ S)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "2. Merge ones $(F_1,F_1)\\to F_2$.",
+      "id": "merge-ones",
+      "lean_fragment": "  | ones (P S : List Nat) :\n      OrderedZeckendorfMove P.length .ones (P ++ [0, 0] ++ S) (P ++ [1] ++ S)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "3. Split $(F_i,F_i)\\to(F_{i-2},F_{i+1})$ for $i>2$.",
+      "id": "split-higher-pair",
+      "lean_fragment": "  | split (P S : List Nat) (i : Nat) :\n      OrderedZeckendorfMove P.length (.split i)\n        (P ++ [i + 2, i + 2] ++ S) (P ++ [i, i + 3] ++ S)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "4. Split twos $(F_2,F_2)\\to(F_1,F_3)$.",
+      "id": "split-twos",
+      "lean_fragment": "  | twos (P S : List Nat) :\n      OrderedZeckendorfMove P.length .twos (P ++ [1, 1] ++ S) (P ++ [0, 2] ++ S)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "5. Switch $(F_i,F_j)\\to(F_j,F_i)$ for $i>j$.",
+      "id": "switch-inversion",
+      "lean_fragment": "  | switch (P S : List Nat) (i j : Nat) (h : j < i) :\n      OrderedZeckendorfMove P.length .switch\n        (P ++ [i, j] ++ S) (P ++ [j, i] ++ S)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "At each turn the Long Game Strategy takes a move from the first available class in this order:\n\n1. Any switch.\n2. Merge ones at the leftmost eligible position.\n3. Split at the rightmost eligible position, counting both kinds of split together.\n4. Merge at the leftmost eligible position.\n\nThe strategy checks priorities again after every individual move.",
+      "id": "one-step-priorities",
+      "lean_fragment": "def orderedZeckendorfPriority : OrderedZeckendorfAction → Nat\n  | .switch => 0\n  | .ones => 1\n  | .twos => 2\n  | .split _ => 2\n  | .merge _ => 3\n\ndef orderedZeckendorfPreferred (p : Nat) (a : OrderedZeckendorfAction)\n    (q : Nat) (b : OrderedZeckendorfAction) : Prop :=\n  orderedZeckendorfPriority a < orderedZeckendorfPriority b ∨\n    (orderedZeckendorfPriority a = orderedZeckendorfPriority b ∧\n      (((orderedZeckendorfPriority a = 1 ∨ orderedZeckendorfPriority a = 3) ∧ p < q) ∨\n        (orderedZeckendorfPriority a = 2 ∧ q < p)))\n\ndef orderedZeckendorfLGSMove (p : Nat) (a : OrderedZeckendorfAction)\n    (s t : List Nat) : Prop :=\n  OrderedZeckendorfMove p a s t ∧\n    ∀ q b u, OrderedZeckendorfMove q b s u → ¬ orderedZeckendorfPreferred q b p a",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A state is terminal when it has no legal move. A complete play is a finite sequence of legal moves ending at a terminal state.",
+      "id": "finite-terminal-play",
+      "lean_fragment": "def orderedZeckendorfTerminal (s : List Nat) : Prop :=\n  ∀ t, ¬ orderedZeckendorfStep s t\n\ninductive OrderedZeckendorfRun (step : List Nat → List Nat → Prop) :\n    List Nat → List Nat → Nat → Prop where\n  | nil (s : List Nat) : OrderedZeckendorfRun step s s 0\n  | cons {s t u : List Nat} {k : Nat} :\n      step s t → OrderedZeckendorfRun step t u k → OrderedZeckendorfRun step s u (k + 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "from a list of $n$ copies of $F_1$, there exists a complete play following the Long Game Strategy.",
+      "id": "positive-start-completion",
+      "lean_fragment": "  (∀ n : Nat, 0 < n → ∃ t k,\n    OrderedZeckendorfRun orderedZeckendorfLGSStep (List.replicate n 0) t k ∧\n      orderedZeckendorfTerminal t) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For **every** such complete strategy play $g$, with any sequence of switches allowed by the strategy, and **every** complete legal play $h$ from the same start, prove\n$$\n\\ell(h)\\leq \\ell(g),\n$$\nwhere $\\ell$ counts actual moves. A play of length zero is complete when the starting state is terminal.",
+      "id": "all-complete-runs-maximum",
+      "lean_fragment": "  (∀ n : Nat, 0 < n → ∀ g gl h hl,\n    OrderedZeckendorfRun orderedZeckendorfLGSStep (List.replicate n 0) g gl →\n    orderedZeckendorfTerminal g →\n    OrderedZeckendorfRun orderedZeckendorfStep (List.replicate n 0) h hl →\n    orderedZeckendorfTerminal h → hl ≤ gl)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-c900d493b8157318116e7da9b09a1771feca4804",
+  "reading": {
+    "en": {
+      "contribution": "The target requires a complete strategy play from every positive starting size. Every complete strategy play is at least as long as every complete legal play from the same start, with all permitted switch choices included.",
+      "credit": "Ivan Bortnovskyi, Michael Lucas, Steven J. Miller, Iana Vranesko, Ren Watson, and Cameron White posed the conjecture and gave simulation evidence. The later TrureTuring formal proof resolves it. The proof blueprint credits the source authors, Cusenza and coauthors, and contributors to the supporting results.",
+      "motivation": "The ordered Zeckendorf game allows adjacent rewrites and inversion switches. The original question asks whether one priority rule always makes the game last as long as possible.",
+      "statement": "Prove that the Long Game Strategy attains the maximum possible number of moves in the two-player ordered Zeckendorf game for every positive integer $n$.\n\nMore precisely, from a list of $n$ copies of $F_1$, there exists a complete play following the Long Game Strategy. For **every** such complete strategy play $g$, with any sequence of switches allowed by the strategy, and **every** complete legal play $h$ from the same start, prove\n$$\n\\ell(h)\\leq \\ell(g),\n$$\nwhere $\\ell$ counts actual moves. A play of length zero is complete when the starting state is terminal.",
+      "title": "The ordered Zeckendorf Long Game Strategy attains maximum length"
+    },
+    "zh": {
+      "contribution": "冻结命题要求每个正整数初始规模都有一局完整的长局策略对局。任取一局按策略完成的对局，都至少与同一初始状态下任一完整合法对局一样长，且涵盖策略允许的每一种换位次序。",
+      "credit": "Ivan Bortnovskyi、Michael Lucas、Steven J. Miller、Iana Vranesko、Ren Watson 和 Cameron White 提出猜想并给出模拟证据。后续 TrureTuring 形式化证明回答了该猜想。证明蓝图向原论文作者、Cusenza 及其合作者和支撑结果的贡献者致谢。",
+      "motivation": "有序 Zeckendorf 游戏通过相邻项的改写和逆序换位推进。原题询问固定的优先规则是否总能达到最长局长。",
+      "statement": "证明对于每个正整数 $n$，长局策略都能在双人有序 Zeckendorf 游戏中达到可能的最大步数。\n\n具体而言，从由 $n$ 个 $F_1$ 组成的列表出发，至少存在一局遵循长局策略的完整对局。对**每一局**这样的策略对局 $g$（允许策略规定的任意换位次序），以及从同一初始状态出发的**每一局**完整合法对局 $h$，证明\n$$\n\\ell(h)\\leq \\ell(g),\n$$\n其中 $\\ell$ 计数实际走过的步数。若初始状态已经终止，零步也构成一局完整对局。",
+      "title": "有序 Zeckendorf 游戏的长局策略达到最长局长"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-232441-9548-OrderedZeckendorfLongGameStrategy",
+  "review_scope": {
+    "boundary_cases": "The singleton start is terminal with a complete zero-move play. The smallest higher split is at the third Fibonacci term. Switches require strict inversions, and equal play lengths satisfy the comparison.",
+    "correspondence": {
+      "conclusion": "For every allowed starting size a complete strategy play exists, and every complete legal play has length at most that of every complete strategy play from the same start.",
+      "correspondence": "Natural numbers encode Fibonacci indices starting from zero. The move constructors preserve prefix and suffix. The preference relation checks the current list at each step, and the finite path constructors count one actual move per edge.",
+      "definitions": "Definition 1.2 gives the ordered adjacent moves and terminal condition. Definition 1.6 gives switch priority with unrestricted ties, leftmost merge of ones, rightmost split of either kind, and leftmost ordinary merge.",
+      "hypotheses": "The starting size is a positive natural number and the ordered list consists of that many copies of the first Fibonacci term. Both compared finite plays end with no legal move, and one follows the strategy at every step.",
+      "reviewer": "site-review-A5-5tkLYn_APWXGO8pVFShtpGiA7HEJ03KmV-WspTW4",
+      "scope": "This records the exact longest-length question for all positive starts and every permitted switch order. The paper separately asks about random play and the winner under adversarial play.",
+      "source_statement": "Conjecture 1.7 on page 4 of The Ordered Zeckendorf Game, arXiv version two, asks whether the Long Game Strategy has the longest game length. Remark 3.1 identifies its optimality as open in that edition."
+    },
+    "dependencies": "The target uses only its listed constructors, its local priority and path definitions, and Mathlib. The later TrureTuring proof is separate evidence for the conclusion.",
+    "domains": "The initial size and move count are natural numbers. States are finite ordered lists of zero-based Fibonacci indices, and source starts are lists of repeated first terms.",
+    "nonvacuity": "The source guarantees finite termination and each nonterminal state has an eligible strategy move. The frozen proposition explicitly requires a complete strategy play for every positive size.",
+    "preparer": "site-publication-c900d493b8157318116e7da9b09a1771feca4804",
+    "reviewer": "site-review-A5-5tkLYn_APWXGO8pVFShtpGiA7HEJ03KmV-WspTW4",
+    "source_sha256": "dd81a9da4cddf7a750de2fafb58e7be1e62936b91cf23f5513a7b35d730397c4",
+    "target_digest": "ddabcada1ac15a5214af3ab2fb9168de841a6c582f1bd8c2e9845ece8cd14810"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Ivan Bortnovskyi",
+      "Michael Lucas",
+      "Steven J. Miller",
+      "Iana Vranesko",
+      "Ren Watson",
+      "Cameron White"
+    ],
+    "locator": "Conjecture 1.7 (p. 4), interpreted with Definitions 1.2 (p. 3) and 1.6 (p. 4)",
+    "path": "README.md",
+    "prior_credit": "Bortnovskyi, Lucas, Miller, Vranesko, Watson and White posed the conjecture and gave empirical evidence. The fixed TrureTuring proof is recorded separately. Its blueprint credits the source authors, Cusenza and coauthors, and the contributors to its supporting results.",
+    "revision": "c900d493b8157318116e7da9b09a1771feca4804",
+    "sha256": "dd81a9da4cddf7a750de2fafb58e7be1e62936b91cf23f5513a7b35d730397c4"
+  },
+  "source_digest": "dd81a9da4cddf7a750de2fafb58e7be1e62936b91cf23f5513a7b35d730397c4",
+  "sources": {
+    "README.md": {
+      "sha256": "dd81a9da4cddf7a750de2fafb58e7be1e62936b91cf23f5513a7b35d730397c4"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n-- Zero-based indices label the paper's Fibonacci numbers: 0 is F_1.\ninductive OrderedZeckendorfAction where\n  | switch\n  | ones\n  | twos\n  | split (i : Nat)\n  | merge (i : Nat)\n\ninductive OrderedZeckendorfMove :\n    Nat → OrderedZeckendorfAction → List Nat → List Nat → Prop where\n  | switch (P S : List Nat) (i j : Nat) (h : j < i) :\n      OrderedZeckendorfMove P.length .switch\n        (P ++ [i, j] ++ S) (P ++ [j, i] ++ S)\n  | ones (P S : List Nat) :\n      OrderedZeckendorfMove P.length .ones (P ++ [0, 0] ++ S) (P ++ [1] ++ S)\n  | twos (P S : List Nat) :\n      OrderedZeckendorfMove P.length .twos (P ++ [1, 1] ++ S) (P ++ [0, 2] ++ S)\n  | split (P S : List Nat) (i : Nat) :\n      OrderedZeckendorfMove P.length (.split i)\n        (P ++ [i + 2, i + 2] ++ S) (P ++ [i, i + 3] ++ S)\n  | merge (P S : List Nat) (i : Nat) :\n      OrderedZeckendorfMove P.length (.merge i)\n        (P ++ [i, i + 1] ++ S) (P ++ [i + 2] ++ S)\n\ndef orderedZeckendorfPriority : OrderedZeckendorfAction → Nat\n  | .switch => 0\n  | .ones => 1\n  | .twos => 2\n  | .split _ => 2\n  | .merge _ => 3\n\ndef orderedZeckendorfPreferred (p : Nat) (a : OrderedZeckendorfAction)\n    (q : Nat) (b : OrderedZeckendorfAction) : Prop :=\n  orderedZeckendorfPriority a < orderedZeckendorfPriority b ∨\n    (orderedZeckendorfPriority a = orderedZeckendorfPriority b ∧\n      (((orderedZeckendorfPriority a = 1 ∨ orderedZeckendorfPriority a = 3) ∧ p < q) ∨\n        (orderedZeckendorfPriority a = 2 ∧ q < p)))\n\ndef orderedZeckendorfLGSMove (p : Nat) (a : OrderedZeckendorfAction)\n    (s t : List Nat) : Prop :=\n  OrderedZeckendorfMove p a s t ∧\n    ∀ q b u, OrderedZeckendorfMove q b s u → ¬ orderedZeckendorfPreferred q b p a\n\ndef orderedZeckendorfStep (s t : List Nat) : Prop :=\n  ∃ p a, OrderedZeckendorfMove p a s t\n\ndef orderedZeckendorfLGSStep (s t : List Nat) : Prop :=\n  ∃ p a, orderedZeckendorfLGSMove p a s t\n\ndef orderedZeckendorfTerminal (s : List Nat) : Prop :=\n  ∀ t, ¬ orderedZeckendorfStep s t\n\ninductive OrderedZeckendorfRun (step : List Nat → List Nat → Prop) :\n    List Nat → List Nat → Nat → Prop where\n  | nil (s : List Nat) : OrderedZeckendorfRun step s s 0\n  | cons {s t u : List Nat} {k : Nat} :\n      step s t → OrderedZeckendorfRun step t u k → OrderedZeckendorfRun step s u (k + 1)\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : Nat, 0 < n → ∃ t k,\n    OrderedZeckendorfRun orderedZeckendorfLGSStep (List.replicate n 0) t k ∧\n      orderedZeckendorfTerminal t) ∧\n  (∀ n : Nat, 0 < n → ∀ g gl h hl,\n    OrderedZeckendorfRun orderedZeckendorfLGSStep (List.replicate n 0) g gl →\n    orderedZeckendorfTerminal g →\n    OrderedZeckendorfRun orderedZeckendorfStep (List.replicate n 0) h hl →\n    orderedZeckendorfTerminal h → hl ≤ gl)\n",
+    "state": "preparing",
+    "target_digest": "ddabcada1ac15a5214af3ab2fb9168de841a6c582f1bd8c2e9845ece8cd14810"
+  },
+  "target_id": "proposition"
+}
