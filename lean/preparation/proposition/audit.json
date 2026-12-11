@@ -1,0 +1,133 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Raw zero represents a positive paper index. The second term has raw label one, and empty lists are available as contexts.",
+      "clause": "fibonacci-indices-and-state",
+      "conclusion": "Decoding raw index zero as the first term and each other label in sequence recovers the ordered Fibonacci state.",
+      "definitions": "Replacing the paper recurrence index by the frozen recurrence index plus one gives the same recurrence. Raw zero denotes the term of value one.",
+      "dependencies": "The recurrence begins with one and two and yields strictly increasing terms. The labels preserve equality and strict order.",
+      "hypotheses": "The list records the order required in Definition 1.2, and the contextual constructors act on adjacent entries in that list.",
+      "nonvacuity": "For every positive starting size the repeated list exists and decodes to the corresponding number of copies of the first term.",
+      "quantifiers": "Every entry is a Fibonacci term with a positive paper index. Lean uses its zero-based natural-number label.",
+      "scope_and_credit": "Section 1.2 and Definition 1.2 of Bortnovskyi and coauthors supply the convention and state space.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The smallest merge uses raw labels zero and one and returns label two. The orientation is increasing from left to right.",
+      "clause": "merge-consecutive",
+      "conclusion": "The two entries are replaced by the next term in one step. This is the source merge under the index shift.",
+      "definitions": "The input labels are consecutive in increasing order, and the output is the label following the larger input.",
+      "dependencies": "This constructor uses the contextual lists and the zero-based indexing for the Fibonacci recurrence.",
+      "hypotheses": "A single adjacent window contains the two terms in the prescribed order. The prefix and suffix are the same on both sides.",
+      "nonvacuity": "The first two Fibonacci terms alone enable a merge at position zero, corresponding to an empty prefix.",
+      "quantifiers": "The constructor varies over every natural index and every surrounding prefix and suffix.",
+      "scope_and_credit": "This is move one in Definition 1.2, with merging two first terms specified separately.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "This move is available with two initial terms. A single term has no adjacent pair.",
+      "clause": "merge-ones",
+      "conclusion": "The raw pair zero and zero is replaced by the single raw label one. The list shortens by one entry.",
+      "definitions": "Raw label zero denotes the first term of value one. Raw label one denotes the second term of value two.",
+      "dependencies": "This is the move on the repeated label used in the initial list. It has its own priority class in the strategy.",
+      "hypotheses": "Two copies of raw zero must be adjacent. Equal prefix and suffix on both sides preserve the context.",
+      "nonvacuity": "Two initial copies of the first term enable this constructor with both surrounding contexts empty.",
+      "quantifiers": "Every prefix and suffix are permitted, so the relation covers every adjacent position of two first terms.",
+      "scope_and_credit": "Definition 1.2 lists merging ones as move two. Definition 1.6 chooses the leftmost such merge.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At the smallest allowed input index, the pair of third terms becomes the first and fourth terms.",
+      "clause": "split-higher-pair",
+      "conclusion": "The output paper indices are two below and one above the input index, with the lower entry first.",
+      "definitions": "The input paper index is the parameter plus three. The two output raw labels are the parameter and the parameter plus three.",
+      "dependencies": "The prefix length places this move in the positional comparison shared with splitting twos.",
+      "hypotheses": "The equal input labels occupy one adjacent window. The raw input index is at least two.",
+      "nonvacuity": "A list of two raw label-two entries admits the constructor with parameter zero and empty contexts.",
+      "quantifiers": "Every paper index above two corresponds to the raw input label two plus a natural parameter.",
+      "scope_and_credit": "This is the ordered move three of Definition 1.2. The lower term appears first in the ordered variant.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The input is below the range of the higher-index split. This separate constructor covers precisely the second term.",
+      "clause": "split-twos",
+      "conclusion": "The raw output pair zero and two places the first Fibonacci term before the third.",
+      "definitions": "The second paper term corresponds to raw one. The first and third correspond to raw zero and two.",
+      "dependencies": "The priority comparison includes this constructor among splits. A path counts it as one actual move.",
+      "hypotheses": "Two copies of the second Fibonacci term must occupy adjacent positions for the local replacement.",
+      "nonvacuity": "A list of only two second terms realizes the rule at position zero with empty contexts.",
+      "quantifiers": "The input raw label is fixed at one, with every surrounding prefix and suffix allowed.",
+      "scope_and_credit": "Definition 1.2 move four supplies the rule. Definition 1.6 supplies the shared rightmost split priority.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The pair of raw one followed by raw zero may switch. Equal and already increasing pairs fail the guard.",
+      "clause": "switch-inversion",
+      "conclusion": "The pair is replaced by the same entries in increasing order and the surrounding entries keep their order.",
+      "definitions": "The guard compares the right index strictly below the left index. Decoding preserves that inequality.",
+      "dependencies": "The prefix length records its position, and the preference relation treats all switches as tied.",
+      "hypotheses": "The pair must be adjacent and decreasing before the move. Equality fails the strict guard.",
+      "nonvacuity": "Two adjacent Fibonacci entries in decreasing order realize the move, with empty contexts in the two-entry case.",
+      "quantifiers": "The constructor ranges over every pair of decreasing adjacent raw indices and both surrounding contexts.",
+      "scope_and_credit": "Definition 1.2 move five gives the strict inversion switch. Definition 1.6 allows switches in any order.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A newly available switch after a carry re-enters the comparison on the successor state and can preempt further carries.",
+      "clause": "one-step-priorities",
+      "conclusion": "A move follows the strategy precisely when it is legal and every legal alternative fails to outrank it.",
+      "definitions": "The four classes are switches, merge ones, both types of split together, and ordinary merges, in that order.",
+      "dependencies": "The position is the prefix length. A finite strategy path checks the same relation independently for each transition.",
+      "hypotheses": "Among legal moves in a tied class the lesser position wins for merges and the greater position wins for splits. Switches have no positional preference.",
+      "nonvacuity": "A nonterminal finite list has a best enabled class and an extreme eligible position when needed. Any enabled switch wins its tie.",
+      "quantifiers": "Each proposed strategy move is tested against every competing legal position, action and successor from the current state.",
+      "scope_and_credit": "Definition 1.6 gives these priorities and explicitly retains all legal switch orders.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "One initial term has no adjacent pair, so the nil run is complete and the length is zero.",
+      "clause": "finite-terminal-play",
+      "conclusion": "A run of length zero stays at its start. It is complete when that start has no legal successor.",
+      "definitions": "A complete play is a finite run ending at a terminal state. Nil has length zero and cons adds one.",
+      "dependencies": "The same run definition uses either legal or LGS steps. The endpoint is always checked against the full legal relation.",
+      "hypotheses": "Both types of path must reach an endpoint with no legal move of any of the five kinds.",
+      "nonvacuity": "At size two the merge of ones reaches a singleton, giving a one-move complete run.",
+      "quantifiers": "Terminality quantifies over all possible successors, and the finite run is indexed by its start, end and move count.",
+      "scope_and_credit": "The end condition is from Definition 1.2, and Theorem 1.3 supplies finite termination in the paper.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At size one the complete strategy run uses the nil constructor because the singleton is already terminal.",
+      "clause": "positive-start-completion",
+      "conclusion": "At least one complete strategy run exists at every allowed start. It witnesses attainment in the comparison.",
+      "definitions": "The repeated raw zeros encode copies of the first Fibonacci term and each step of the run follows the strategy.",
+      "dependencies": "The first conjunct uses the ordered strategy run and the shared terminal predicate. Existence is an obligation of the frozen target.",
+      "hypotheses": "Positive size is the only starting hypothesis. The endpoint must be terminal under the full legal rule.",
+      "nonvacuity": "The finite move set enables a preferred move at every nonterminal state. Theorem 1.3 provides termination of legal play.",
+      "quantifiers": "For every positive starting size the first conjunct requires some terminal endpoint and some natural move count.",
+      "scope_and_credit": "Definition 1.2 and Theorem 1.3 give the start and termination context. This conjunct states attainment for Conjecture 1.7.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equality is allowed. At size one both complete lengths are zero, and the size quantifier has no finite upper cutoff.",
+      "clause": "all-complete-runs-maximum",
+      "conclusion": "Every comparator length is at most the strategy length. Strategy legality and the existence conjunct make this maximum attainment.",
+      "definitions": "Each path starts at the same repeated list. Its natural length counts actual legal moves, including switches.",
+      "dependencies": "The inequality compares the run length indices. The upstream reward is auxiliary to the proof of that inequality.",
+      "hypotheses": "The strategy path obeys the priority at each state and both paths have endpoints terminal under full legality.",
+      "nonvacuity": "The existence conjunct supplies at least one complete strategy path. Every such path also provides a complete legal comparator.",
+      "quantifiers": "Both endpoints and both move counts are universal for each positive starting size. The strategy relation permits every legal tie of switches.",
+      "scope_and_credit": "Conjecture 1.7 of Bortnovskyi and coauthors is the original question. TrureTuring Completion Theorem 1.3 supplies the subsequent proof.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "5da94b76c50d23f046936a1663f82f40b5da865220f6d3e53dbaabe511d323ba",
+  "repository": "lean4human/L4H-20261210-232441-9548-OrderedZeckendorfLongGameStrategy",
+  "reviewer_operation": "site-review-A5-5tkLYn_APWXGO8pVFShtpGiA7HEJ03KmV-WspTW4",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Definition 1.2 covers the repeated start, each of the five adjacent moves, and terminality. Definition 1.6 covers the whole priority order and all permitted switch choices. Conjecture 1.7 asks for longest length, and Theorem 1.3 provides the termination context. The frozen target asserts attainment and the correct universal move-count comparison from a common start with both endpoints terminal. Remark 3.1 and the conclusion identify the same optimality question as open in the source edition. The later formal proof resolves these two obligations.",
+  "source_digest": "dd81a9da4cddf7a750de2fafb58e7be1e62936b91cf23f5513a7b35d730397c4",
+  "target_id": "proposition"
+}

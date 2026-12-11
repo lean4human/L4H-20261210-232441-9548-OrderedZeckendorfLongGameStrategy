@@ -24,6 +24,30 @@
           "value": "这个猜想给出了一条具体的优先规则，用来实现所有完整对局中的最大步数。它涵盖每一种允许的换位次序以及每一个正整数初始规模。"
         }
       },
+      "review": {
+        "boundary_cases": "The singleton start is terminal with a complete zero-move play. The smallest higher split is at the third Fibonacci term. Switches require strict inversions, and equal play lengths satisfy the comparison.",
+        "correspondence": {
+          "conclusion": "For every allowed starting size a complete strategy play exists, and every complete legal play has length at most that of every complete strategy play from the same start.",
+          "correspondence": "Natural numbers encode Fibonacci indices starting from zero. The move constructors preserve prefix and suffix. The preference relation checks the current list at each step, and the finite path constructors count one actual move per edge.",
+          "definitions": "Definition 1.2 gives the ordered adjacent moves and terminal condition. Definition 1.6 gives switch priority with unrestricted ties, leftmost merge of ones, rightmost split of either kind, and leftmost ordinary merge.",
+          "hypotheses": "The starting size is a positive natural number and the ordered list consists of that many copies of the first Fibonacci term. Both compared finite plays end with no legal move, and one follows the strategy at every step.",
+          "reviewer": "site-review-A5-5tkLYn_APWXGO8pVFShtpGiA7HEJ03KmV-WspTW4",
+          "scope": "This records the exact longest-length question for all positive starts and every permitted switch order. The paper separately asks about random play and the winner under adversarial play.",
+          "source_statement": "Conjecture 1.7 on page 4 of The Ordered Zeckendorf Game, arXiv version two, asks whether the Long Game Strategy has the longest game length. Remark 3.1 identifies its optimality as open in that edition."
+        },
+        "dependencies": "The target uses only its listed constructors, its local priority and path definitions, and Mathlib. The later TrureTuring proof is separate evidence for the conclusion.",
+        "domains": "The initial size and move count are natural numbers. States are finite ordered lists of zero-based Fibonacci indices, and source starts are lists of repeated first terms.",
+        "evidence": {
+          "audit_sha256": "b547e053903b51125d085865ce360216ae46ebd48b24f42b9cec6384eb2bc084",
+          "owner_pull_request": 1,
+          "proposal_sha256": "5da94b76c50d23f046936a1663f82f40b5da865220f6d3e53dbaabe511d323ba"
+        },
+        "nonvacuity": "The source guarantees finite termination and each nonterminal state has an eligible strategy move. The frozen proposition explicitly requires a complete strategy play for every positive size.",
+        "preparer": "site-publication-c900d493b8157318116e7da9b09a1771feca4804",
+        "reviewer": "site-review-A5-5tkLYn_APWXGO8pVFShtpGiA7HEJ03KmV-WspTW4",
+        "source_sha256": "dd81a9da4cddf7a750de2fafb58e7be1e62936b91cf23f5513a7b35d730397c4",
+        "target_digest": "ddabcada1ac15a5214af3ab2fb9168de841a6c582f1bd8c2e9845ece8cd14810"
+      },
       "source": {
         "authors": [
           "Ivan Bortnovskyi",
@@ -39,7 +63,7 @@
         "revision": "c900d493b8157318116e7da9b09a1771feca4804",
         "sha256": "dd81a9da4cddf7a750de2fafb58e7be1e62936b91cf23f5513a7b35d730397c4"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "ddabcada1ac15a5214af3ab2fb9168de841a6c582f1bd8c2e9845ece8cd14810"
     }
   }
